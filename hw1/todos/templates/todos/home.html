@@ -1,0 +1,82 @@
+{% extends 'todos/base.html' %}
+
+{% block title %}My Todo List{% endblock %}
+
+{% block content %}
+<h1>📝 My Todo List</h1>
+
+<!-- Add Todo Form -->
+<div style="margin-bottom: 30px; padding: 20px; background: #f7fafc; border-radius: 8px;">
+    <form method="post" action="{% url 'add_todo' %}">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <input 
+                type="text" 
+                name="title" 
+                placeholder="What needs to be done?" 
+                required
+                style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 5px; font-size: 16px;"
+            >
+        </div>
+        <div style="margin-bottom: 15px;">
+            <textarea 
+                name="description" 
+                placeholder="Add a description (optional)" 
+                rows="3"
+                style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 5px; font-size: 14px; resize: vertical;"
+            ></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Todo</button>
+    </form>
+</div>
+
+<!-- Todo List -->
+<div>
+    {% if todos %}
+        {% for todo in todos %}
+        <div style="padding: 20px; margin-bottom: 15px; border: 2px solid {% if todo.completed %}#48bb78{% else %}#e2e8f0{% endif %}; border-radius: 8px; background: {% if todo.completed %}#f0fff4{% else %}white{% endif %};">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                    <h3 style="margin-bottom: 8px; {% if todo.completed %}text-decoration: line-through; color: #718096;{% else %}color: #2d3748;{% endif %}">
+                        {{ todo.title }}
+                    </h3>
+                    {% if todo.description %}
+                    <p style="color: #718096; margin-bottom: 10px;">{{ todo.description }}</p>
+                    {% endif %}
+                    <small style="color: #a0aec0;">Created: {{ todo.created_at|date:"M d, Y g:i A" }}</small>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-left: 20px;">
+                    <form method="post" action="{% url 'toggle_todo' todo.pk %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn {% if todo.completed %}btn-secondary{% else %}btn-success{% endif %}">
+                            {% if todo.completed %}↩️ Undo{% else %}✓ Complete{% endif %}
+                        </button>
+                    </form>
+                    
+                    <form method="post" action="{% url 'delete_todo' todo.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this todo?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">🗑️ Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 60px 20px; color: #a0aec0;">
+            <h2 style="margin-bottom: 10px;">No todos yet!</h2>
+            <p>Add your first todo above to get started. 🚀</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Todo Stats -->
+{% if todos %}
+<div style="margin-top: 30px; padding: 20px; background: #edf2f7; border-radius: 8px; text-align: center;">
+    {% with total=todos.count completed=todos|length %}
+    <strong>Total: {{ total }}</strong>
+    {% endwith %}
+</div>
+{% endif %}
+
+{% endblock %}
